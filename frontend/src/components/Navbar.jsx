@@ -23,10 +23,7 @@ export default function Navbar() {
 
   const fetchAnnouncements = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/announcements", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get("/announcements");
       setAnnouncements(res.data);
     } catch (err) {
       console.error("Notif fetch error", err);

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import { useNavigate } from "react-router-dom";
 import "../index.css";
 
@@ -11,14 +11,11 @@ export default function AdminDashboard() {
 
   const fetchEmployees = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await axios.get("http://localhost:5000/api/employees", {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const res = await api.get("/employees");
       setEmployees(res.data);
     } catch (err) {
       if (err.response?.status === 401) {
-        navigate("/admin");
+        navigate("/login");
       }
       console.error(err);
     } finally {
@@ -34,10 +31,7 @@ export default function AdminDashboard() {
     if (!window.confirm("Are you sure you want to delete this employee?")) return;
     
     try {
-      const token = localStorage.getItem("token");
-      await axios.delete(`http://localhost:5000/api/employees/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.delete(`/employees/${id}`);
       setEmployees(employees.filter(emp => emp._id !== id));
     } catch (err) {
       alert("Delete failed");
@@ -46,7 +40,8 @@ export default function AdminDashboard() {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
-    navigate("/admin");
+    localStorage.removeItem("user");
+    navigate("/login");
   };
 
   const filteredEmployees = employees.filter(emp => 
@@ -61,10 +56,7 @@ export default function AdminDashboard() {
   const postAnnouncement = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem("token");
-      await axios.post("http://localhost:5000/api/announcements", announcement, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      await api.post("/announcements", announcement);
       setIsModalOpen(false);
       setAnnouncement({ title: "", message: "" });
       alert("✅ Announcement broadcast successfully!");

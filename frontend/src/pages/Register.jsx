@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api from "../api";
 import { useNavigate, Link } from "react-router-dom";
 
 export default function Register() {
@@ -21,7 +21,7 @@ export default function Register() {
     setError("");
 
     try {
-      await axios.post("http://localhost:5000/api/auth/register", formData);
+      await api.post("/auth/register", formData);
       navigate("/login");
     } catch (err) {
       setError(err.response?.data?.msg || "Registration failed.");

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api";
 import { useParams, useNavigate } from "react-router-dom";
 import "../index.css";
 
@@ -12,7 +12,7 @@ export default function EditEmployee() {
   useEffect(() => {
     const fetchEmployee = async () => {
       try {
-        const res = await axios.get(`http://localhost:5000/api/employees/${id}`);
+        const res = await api.get(`/employees/${id}`);
         setForm(res.data);
       } catch (err) {
         alert("Failed to fetch employee");
@@ -27,14 +27,7 @@ export default function EditEmployee() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem("token");
-      await axios.put(
-        `http://localhost:5000/api/employees/${id}`,
-        form,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      await api.put(`/employees/${id}`, form);
       alert("Updated successfully");
       navigate("/admin/dashboard");
     } catch (err) {

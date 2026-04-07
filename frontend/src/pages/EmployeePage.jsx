@@ -1,6 +1,6 @@
 import "../index.css";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 import { useParams } from "react-router-dom";
 
 export default function EmployeePage() {
@@ -9,7 +9,7 @@ export default function EmployeePage() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    axios.get(`http://localhost:5000/api/employees/${id}`)
+    api.get(`/employees/${id}`)
       .then(res => setData(res.data))
       .catch(err => setError("Employee not found"));
   }, [id]);

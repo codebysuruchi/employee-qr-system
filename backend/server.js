@@ -21,6 +21,11 @@ app.use("/api/auth", authRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/announcements", announcementRoutes);
 
+// ✅ Home route to avoid 404
+app.get("/", (req, res) => {
+  res.json({ message: "CRCCF Employee Hub Backend is Running!" });
+});
+
 // ✅ Global error handler
 app.use((err, req, res, next) => {
   console.error("Unhandled error:", err.message);
@@ -33,18 +38,22 @@ const MONGO_URI = process.env.MONGO_URI;
 
 if (!MONGO_URI) {
   console.error("❌ MONGO_URI is not defined in .env file");
-  process.exit(1);
 }
 
 mongoose
   .connect(MONGO_URI)
   .then(() => {
     console.log("✅ MongoDB Connected");
-    app.listen(PORT, () => {
-      console.log(`✅ Server running on http://localhost:${PORT}`);
-    });
   })
   .catch((err) => {
     console.error("❌ MongoDB connection failed:", err.message);
-    process.exit(1);
   });
+
+// ✅ Conditional listening for local development
+if (process.env.NODE_ENV !== "production") {
+  app.listen(PORT, () => {
+    console.log(`✅ Server running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
